@@ -2,29 +2,45 @@ import C from './config.js';
 import * as D from './datos.js';
 import * as U from './ui.js';
 import * as V from './vistas.js';
+import { vista, MENU } from './paginas.js';
+import { ruta, ancla } from './rutas.js';
+import { SERV, api } from './api.js';
+import { alDia } from './avisos.js';
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], main = $('#contenido'), { esc, sin } = D;
 let ACC = {}, vuelta = 0, antes = '';
 
-// ───────── Rutas: #vista-id--apartado--extra
-const RUTAS = { inicio: V.inicio, partidos: V.partidos, competiciones: V.competiciones, clasificaciones: V.clasificaciones, liga: V.liga, rfef: V.rfef, grupo: V.grupo, nac: V.nac, propia: V.propia, copa: V.copa, equipo: V.equipo, club: V.club, equipos: V.equipos, partido: V.partido, noticias: V.noticias, noticia: V.noticia, galerias: V.galerias, galeria: V.galeria, mi: V.mizona, aviso: V.texto, privacidad: V.texto, contacto: V.texto, fuentes: V.texto };
-const MENU = { liga: 'competiciones', rfef: 'competiciones', grupo: 'competiciones', nac: 'competiciones', propia: 'competiciones', copa: 'competiciones', club: 'competiciones', equipo: 'equipos', partido: 'partidos', noticia: 'noticias', galeria: 'galerias', mi: 'mi-zona' };
+// ───────── Rutas. Entregada por el servidor, cada página tiene su dirección; si no, todo va detrás de la almohadilla
+const LIM = SERV.hay = 'limpias' in document.documentElement.dataset, donde = () => LIM ? ancla(location.pathname) : decodeURIComponent(location.hash.slice(1)) || 'inicio', anc = e => { const h = e.getAttribute('href') || ''; return h[0] === '#' ? h.slice(1) : ancla(h); }, POS = new Map();
+if (LIM) {
+  const pon = e => { if (e.nodeType !== 1) return; for (const a of e.matches('a[href^="#"]') ? [e] : e.querySelectorAll('a[href^="#"]')) { const h = a.getAttribute('href').slice(1); if (h && h !== 'contenido') a.setAttribute('href', ruta(h)); } };
+  new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(pon))).observe(document.body, { childList: true, subtree: true }); globalThis.enlazaTodo = () => pon(document.body);
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.origin !== location.origin || /\.\w+$|^\/(api|tarjeta)\//.test(a.pathname)) return;
+    e.preventDefault(); if (a.classList.contains('salta')) return main.focus(); va(a.getAttribute('href'));
+  });
+  addEventListener('popstate', () => pinta(POS.get(location.pathname) || 0));
+}
+const va = u => { POS.set(location.pathname, scrollY); history.pushState(null, '', u); pinta(); };
 async function pinta(mueve = true) {
-  const n = ++vuelta, crudo = decodeURIComponent(location.hash.slice(1)) || 'inicio'; if (crudo === 'contenido') return;
-  const [a, tab, ...x] = crudo.split('--'), p = a.split('-'), v = RUTAS[p[0]]; main.setAttribute('aria-busy', 'true');
-  let r; try { r = v && await v(p, tab === 'resumen' ? '' : tab, ...x); } catch (e) { console.error(e); r = { t: 'Error', h: `<div class="wrap cuerpo">${U.aviso('No se han podido cargar los datos', 'Comprueba la conexión y vuelve a intentarlo.', '<button type="button" class="btn" data-a="otra">Volver a intentarlo</button>')}</div>`, acc: { otra: () => 1 } }; }
+  const n = ++vuelta, crudo = donde(); if (crudo === 'contenido') return;
+  const a = crudo.split('--')[0], p = a.split('-'); main.setAttribute('aria-busy', 'true');
+  let r; try { r = (await vista(crudo)).r; } catch (e) { console.error(e); r = { t: 'Error', h: `<div class="wrap cuerpo">${U.aviso('No se han podido cargar los datos', 'Comprueba la conexión y vuelve a intentarlo.', '<button type="button" class="btn" data-a="otra">Volver a intentarlo</button>')}</div>`, acc: { otra: () => 1 } }; }
   if (n !== vuelta) return;
   r ||= { t: 'No encontrado', h: `<div class="wrap cuerpo">${U.aviso('Esta página no existe', 'Puede que el equipo o el partido ya no esté en la competición.', '<a class="btn" href="#inicio">Ir al inicio</a>')}</div>` };
   ACC = r.acc || {}; main.innerHTML = r.h; main.className = r.c || ''; main.removeAttribute('aria-busy'); document.body.dataset.pag = p[0]; document.title = r.t ? `${r.t} · ZONARFEF` : 'ZONARFEF';
-  const act = MENU[p[0]] || p[0]; $$('[data-nav]').forEach(e => e.dataset.nav === act ? e.setAttribute('aria-current', 'page') : e.removeAttribute('aria-current')); $$('#tira a').forEach(e => { const u = e.getAttribute('href').slice(1); a === u || a.startsWith(u.replace(/^rfef-/, 'nac-') + '-') ? e.setAttribute('aria-current', 'page') : e.removeAttribute('aria-current'); });
-  if (mueve && a !== antes) scrollTo(0, 0); antes = a; const t = $('.tabs [aria-current]', main); if (t) { const s = t.parentNode; s.scrollLeft = t.offsetLeft - s.offsetLeft - 40; }
+  const act = MENU[p[0]] || p[0]; $$('[data-nav]').forEach(e => e.dataset.nav === act ? e.setAttribute('aria-current', 'page') : e.removeAttribute('aria-current')); $$('#tira a').forEach(e => { const u = anc(e); a === u || a.startsWith(u.replace(/^rfef-/, 'nac-') + '-') ? e.setAttribute('aria-current', 'page') : e.removeAttribute('aria-current'); });
+  if (typeof mueve === 'number') scrollTo(0, mueve); else if (mueve && a !== antes) scrollTo(0, 0); if (a !== antes) cuenta(a); antes = a; const t = $('.tabs [aria-current]', main); if (t) { const s = t.parentNode; s.scrollLeft = t.offsetLeft - s.offsetLeft - 40; }
   r.tras?.(main); vivos();
 }
-addEventListener('hashchange', () => pinta());
+addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); if (!LIM) return pinta(); if (h && h !== 'contenido') { history.replaceState(null, '', ruta(h)); pinta(); } });
+addEventListener('repinta', () => pinta(false));
+// Lo más leído: solo se suma la noticia, sin nada de quien la abre
+const cuenta = a => { if (SERV.hay && a.startsWith('noticia-')) api('leido', { cuerpo: { k: a } }).catch(() => { }); };
 
 // ───────── Acciones
 const haz = async (e, ev) => {
   const a = e.dataset.a;
-  if (a === 'fav') { const s = U.cambia(e.dataset.t, e.dataset.id); e.setAttribute('aria-pressed', s); $('span', e).textContent = s ? 'Siguiendo' : 'Seguir'; U.nube(s ? `Sigues a ${esc(e.dataset.n)}<a href="#mi-zona">Mi zona</a>` : `Ya no sigues a ${esc(e.dataset.n)}`); return; }
+  if (a === 'fav') { const s = U.cambia(e.dataset.t, e.dataset.id); alDia(); e.setAttribute('aria-pressed', s); $('span', e).textContent = s ? 'Siguiendo' : 'Seguir'; U.nube(s ? `Sigues a ${esc(e.dataset.n)}<a href="#mi-zona">Mi zona</a>` : `Ya no sigues a ${esc(e.dataset.n)}`); return; }
   if (a === 'menu') return U.hoja('Menú', V.menu());
   if (a === 'buscar') return busca();
   const f = ACC[a] || V.COMUN[a]; if (!f) return; const id = e.id, sel = e.selectionStart, r = await f(e, ev);
@@ -68,7 +84,7 @@ function busca() { if (hj.open) hj.close(); dlg.showModal(); caja.select(); resu
 const guarda = u => { try { localStorage.setItem(KB, JSON.stringify([u, ...ult().filter(x => x !== u)].slice(0, 5))); } catch { } };
 caja.addEventListener('input', resultados);
 $('form', dlg).addEventListener('submit', e => { e.preventDefault(); const a = caja.value.trim() && $('#res li a'); if (a) a.click(); });
-dlg.addEventListener('click', e => { const a = e.target.closest('a'); if (a) guarda(a.getAttribute('href')); if (e.target === dlg || a || e.target.closest('[data-v]')) dlg.close(); });
+dlg.addEventListener('click', e => { const a = e.target.closest('a'); if (a) guarda('#' + anc(a)); if (e.target === dlg || a || e.target.closest('[data-v]')) dlg.close(); });
 dlg.addEventListener('keydown', e => {
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
   const l = $$('#res li a'), n = l.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1); e.preventDefault(); (n < 0 ? caja : l[Math.min(n, l.length - 1)])?.focus();
@@ -86,5 +102,9 @@ setInterval(vivos, 60000); document.addEventListener('visibilitychange', vivos);
 
 // ───────── Arranque
 if (C.lazo) $('#lazo').hidden = false;
-try { await D.arranca(); $('#tira').innerHTML = V.tira(); await pinta(); D.novedades().then(n => { if (n && /^(#inicio|#noticias|#galerias|)$/.test(location.hash)) pinta(false); }).catch(() => { }); }
+try {
+  if (LIM && location.hash.length > 1 && location.hash !== '#contenido') { await D.arranca(); history.replaceState(null, '', ruta(decodeURIComponent(location.hash.slice(1)))); } else await D.arranca();
+  $('#tira').innerHTML = V.tira(); globalThis.enlazaTodo?.(); await pinta(false); D.novedades().then(n => { if (n && /^(inicio|noticias|galerias)$/.test(donde())) pinta(false); }).catch(() => { });
+  if (LIM && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => { });
+}
 catch (e) { console.error(e); main.innerHTML = `<div class="wrap cuerpo">${U.aviso('No se han podido cargar los datos', 'Comprueba la conexión y recarga la página.')}</div>`; }

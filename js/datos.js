@@ -1,5 +1,6 @@
 // Datos: RFFM (por grupos y por semanas), RFEF nacional, noticias y galerías. Todo acaba con la misma forma para que las vistas no distingan el origen.
 import C from './config.js';
+import { SERV } from './api.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const sin = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -8,7 +9,7 @@ export const may = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 // ───────── Lectura
 let base = '', PAQ = null;
 const memo = new Map();
-const json = async (u, ms = 12000) => { const r = await fetch(u, { signal: AbortSignal.timeout(ms) }); if (!r.ok) throw Error(r.status); return r.json(); };
+const json = async (u, ms = 12000) => { if (SERV.lee && !/^https?:/.test(u)) return SERV.lee('archivo', u); const r = await fetch(u, { signal: AbortSignal.timeout(ms) }); if (!r.ok) throw Error(r.status); return r.json(); };
 export function pide(f) {
   if (!memo.has(f)) {
     const p = PAQ?.[f] ? pide(PAQ[f]).then(a => a[f]) : json(f.startsWith('contenido/') || f.startsWith('datos/') ? f : base + f + (base.startsWith('http') ? '?v=' + encodeURIComponent(IX.actualizado) : ''));
@@ -17,17 +18,19 @@ export function pide(f) {
   return memo.get(f);
 }
 
-export let IX, EQ, NAC, ESCN, NOT = [], GAL = [], PROPIAS = [];
+export let IX, EQ, NAC, ESCN, NOT = [], GAL = [], PROPIAS = [], FIRMAS = {};
 export const GR = {}, LI = {}, DE = {}, NG = {}, CLUBN = {}, NC = {};
 
-export async function arranca() {
-  if (C.paquetes) PAQ = await json('datos/paquetes.json');
+export async function arranca() {      // el servidor la repite cada pocos minutos: lee primero y cambia todo de golpe, para que nadie vea los datos a medias
+  const pa = C.paquetes ? await json('datos/paquetes.json') : null; let ix, ba;
   for (const [i, b] of C.datos.entries()) {
-    try { IX = PAQ ? await json('datos/indice.json') : await json(b + 'indice.json', i < C.datos.length - 1 ? 4000 : 20000); base = PAQ ? 'datos/' : b; break; } catch { }
+    try { ix = pa ? await json('datos/indice.json') : await json(b + 'indice.json', i < C.datos.length - 1 ? 4000 : 20000); ba = pa ? 'datos/' : b; break; } catch { }
   }
-  if (!IX) throw Error('sin datos');
-  const [eq, nac, escn, not, gal, pro] = await Promise.all([pide('equipos.json'), json('datos/nacional.json'), json('datos/escudos_nacionales.json').catch(() => ({ e: {} })), json('contenido/noticias.json').catch(() => []), json('contenido/galerias.json').catch(() => []), json('contenido/ligas.json').catch(() => [])]);
-  EQ = eq; NAC = nac; ESCN = escn; NOT = not; GAL = gal; PROPIAS = pro;
+  if (!ix) throw Error('sin datos');
+  const eqs = json(ba + 'equipos.json' + (ba.startsWith('http') ? '?v=' + encodeURIComponent(ix.actualizado) : ''));
+  const [eq, nac, escn, not, gal, pro, fir] = await Promise.all([eqs, C.nacional ? json(C.nacional, 5000).then(x => x.comps && x.equipos ? x : Promise.reject()).catch(() => json('datos/nacional.json')) : json('datos/nacional.json'), json('datos/escudos_nacionales.json').catch(() => ({ e: {} })), json('contenido/noticias.json').catch(() => []), json('contenido/galerias.json').catch(() => []), json('contenido/ligas.json').catch(() => []), json('contenido/firmas.json').catch(() => ({}))]);
+  memo.clear(); CO.clear(); BR.clear(); for (const o of [GR, LI, DE, NG, CLUBN, NC]) for (const k in o) delete o[k];
+  PAQ = pa; IX = ix; base = ba; EQ = eq; NAC = nac; ESCN = escn; NOT = not; GAL = gal; PROPIAS = pro; FIRMAS = fir;
   for (const c of IX.ligas) { LI[c.id] = c; for (const g of c.g) { GR[g.id] = { ...g, liga: c }; DE[g.id] = []; } }
   for (const i in EQ) { EQ[i][2] = EQ[i][2].filter(g => GR[g]); for (const g of EQ[i][2]) DE[g].push(i); }
   for (const c of NAC.comps) { NC[c.id] = c; for (const g of c.g || []) { NG[g.id] = { ...g, liga: c }; for (const r of g.t) CLUBN[r[0]] = g.id; } }

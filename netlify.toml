@@ -1,7 +1,16 @@
-# La web no necesita compilarse: se publica la carpeta tal cual, con la función que lee plantillas, actas y marcadores en directo.
+# Netlify copia los archivos de la web a dist/ y publica las funciones: páginas, imágenes para compartir, directos, avisos y datos de la RFFM.
 [build]
-  publish = "."
+  command = "node herramientas/publica.mjs"
+  publish = "dist"
   functions = "netlify/functions"
+  # Cada publicación gasta créditos de Netlify. Si solo han cambiado datos o noticias no se publica, salvo los martes: la web ya los lee al momento.
+  ignore = "[ \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" ] && [ \"$(date -u +%u)\" != 2 ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)datos' ':(exclude)contenido' ':(exclude)img/nacional.webp'"
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["sharp", "@resvg/resvg-js"]
+  included_files = ["index.html", "datos/*.json", "datos/c/*.json", "contenido/*.json"]
+[functions.tarjeta]
+  included_files = ["servidor/fuentes/*.ttf", "img/logo.png", "img/*.webp", "img/escudos-xl/*.webp"]
 [[headers]]
   for = "/fuentes/*"
   [headers.values]
@@ -10,3 +19,11 @@
   for = "/contenido/fotos/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

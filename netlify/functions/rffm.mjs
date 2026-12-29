@@ -1,5 +1,5 @@
 // Función de Netlify: publica la conexión directa con la RFFM en /api/rffm, en la misma dirección que la app
-import { GET } from '../../servidor.mjs';
+import { GET } from '../../servidor/rffm.mjs';
 
 export default async peticion => {
   const r = await GET(peticion), vale = r.headers.get('cache-control');

@@ -6,20 +6,21 @@ const TR = {
   estrella: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8-5.3-2.8-5.3 2.8 1.1-5.8L3.500 9.700l5.900-.800z"/>', casa: '<path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z"/>', balon: '<circle cx="12" cy="12" r="9"/><path d="M12 7.900l4 2.900-1.500 4.700h-5L8 10.800zM12 3.200v4.700M20.300 9.300L16 10.800M17.200 19.200l-2.700-3.700M6.800 19.200l2.700-3.700M3.700 9.300L8 10.800"/>',
   copa: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500C3.500 9 5 10.500 7.300 10.800M17 5.500h3.500c0 3.500-1.500 5-3.800 5.300M12 14v4M8 20.500h8"/>', tabla: '<path d="M9.500 6H20M9.500 12H20M9.500 18H20M4 6h1.500M4 12h1.500M4 18h1.500"/>', prensa: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7.500 9h6M7.500 12.500h6M7.500 16h4"/>',
   lugar: '<path d="M12 21c-4.500-4.600-6.800-8.200-6.800-11.200a6.800 6.800 0 0 1 13.600 0c0 3-2.300 6.600-6.800 11.200z"/><circle cx="12" cy="9.800" r="2.400"/>', silbato: '<circle cx="8.500" cy="14.500" r="5.500"/><path d="M9.500 9L20.500 6v4.300l-6.700 2.300"/>', fuera: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>', camara: '<path d="M4 7.500h4L9.500 5h5L16 7.500h4V19H4z"/><circle cx="12" cy="13" r="3.500"/>', cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="1.500"/><path d="M3.500 10h17M8 2.800V7M16 2.800V7"/>',
-  sube: '<path d="M12 15V3.5M7.500 7.500L12 3l4.500 4.500M5 12v8h14v-8"/>', cambio: '<path class="en" d="M8 20V5M4 9l4-4 4 4"/><path class="sa" d="M16 4v15M12 15l4 4 4-4"/>', equipo: '<path d="M12 3l7.500 2.500v6c0 4.800-3.200 7.800-7.500 9.500-4.300-1.700-7.500-4.700-7.500-9.500v-6z"/>'
+  campana: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 20.500a2.200 2.200 0 0 0 4 0"/>', lapiz: '<path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500"/>', play: '<path d="M8 5.500v13l11-6.500z"/>', sube: '<path d="M12 15V3.5M7.500 7.500L12 3l4.500 4.500M5 12v8h14v-8"/>', cambio: '<path class="en" d="M8 20V5M4 9l4-4 4 4"/><path class="sa" d="M16 4v15M12 15l4 4 4-4"/>', equipo: '<path d="M12 3l7.500 2.500v6c0 4.800-3.200 7.800-7.500 9.500-4.300-1.700-7.500-4.700-7.500-9.500v-6z"/>'
 };
 export const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${TR[n]}</svg>`;
 export const fuera = (t, u, c = '') => `<a${c ? ` class="${c}"` : ''} href="${esc(u)}" target="_blank" rel="noopener">${t}${ico('fuera')}</a>`;
 
 // ───────── Escudos: de las láminas; si no hay, uno neutro con las iniciales
+export const lamina = i => { const n = i in NAC.equipos ? ESCN.e[i] : EQ[i]?.[1]; return typeof n === 'string' && n[0] === 'p' ? ['img/nacional.webp', +n.slice(1), ESCN.cols, ESCN.filas] : typeof n === 'number' && n >= 0 ? [`img/escudos-xl/${Math.floor(n / 36)}.webp`, n % 36, 6, 6] : null; };
 const pos = (j, c, f) => `background-size:${c * 100}% ${f * 100}%;background-position:${c > 1 ? j % c * 100 / (c - 1) : 0}% ${f > 1 ? Math.floor(j / c) * 100 / (f - 1) : 0}%`;
 const VACIA = new Set('cd cf fc cp ud sd ad ae ce ca club de del la el los las real atletico at deportivo deportiva union sociedad cda cde efmo emf ef'.split(' '));
-const siglas = n => { const w = n.replace(/ [A-Z]$/, '').split(/[\s-]+/).filter(x => /\p{L}/u.test(x)), b = w.filter(x => !VACIA.has(sin(x).replace(/\W/g, ''))); const u = b.length ? b : w; return (u.length > 1 ? u[0][0] + u[1][0] : (u[0] || '?').slice(0, 2)).toUpperCase(); };
-export function escudo(i, s = 24) {
+export const siglas = n => { const w = n.replace(/ [A-Z]$/, '').split(/[\s-]+/).filter(x => /\p{L}/u.test(x)), b = w.filter(x => !VACIA.has(sin(x).replace(/\W/g, ''))); const u = b.length ? b : w; return (u.length > 1 ? u[0][0] + u[1][0] : (u[0] || '?').slice(0, 2)).toUpperCase(); };
+export function escudo(i, s = 24, n0 = '') {
   const n = i in NAC.equipos ? ESCN.e[i] : EQ[i]?.[1];
   if (typeof n === 'string' && n[0] === 'p') return `<span class="es" style="--s:${s}px;background-image:url(img/nacional.webp);${pos(+n.slice(1), ESCN.cols, ESCN.filas)}"></span>`;
   if (typeof n === 'number' && n >= 0) return `<span class="es" style="--s:${s}px;background-image:url(img/${s > 40 ? 'escudos-xl' : 'escudos'}/${Math.floor(n / 36)}.webp);${pos(n % 36, 6, 6)}"></span>`;
-  return `<svg class="es no" style="--s:${s}px" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2.500l14.500 4.500v12c0 9.500-6 15.500-14.500 19-8.500-3.500-14.500-9.500-14.500-19V7z"/><text x="20" y="24">${esc(siglas(corto(i)))}</text></svg>`;
+  return `<svg class="es no" style="--s:${s}px" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2.500l14.500 4.500v12c0 9.500-6 15.500-14.500 19-8.500-3.500-14.500-9.500-14.500-19V7z"/><text x="20" y="24">${esc(siglas(n0 || corto(i)))}</text></svg>`;
 }
 export const uEq = i => i in NAC.equipos ? (CLUBN[i] ? `#club-${i}` : '') : `#equipo-${i}`;
 export const uGr = (g, t = '') => (NG[g] ? '#nac-' : '#grupo-') + g + (t && '--' + t);
@@ -103,5 +104,6 @@ export const foto = (f, chica) => !f ? "" : SUELTAS[f[0]] ? SUELTAS[f[0]] : /^ht
 const SUELTAS = {};
 export async function abreFotos(id) { const p = await (await fetch(`contenido/galeria-${id}.json`)).json(); for (const [k, b] of Object.entries(p)) SUELTAS[k] ||= URL.createObjectURL(new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))], { type: "image/webp" })); }
 export const fechaL = s => { const f = new Date(s.slice(0, 10) + 'T12:00:00Z'); return new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(f); };
-export const TIPO = { noticia: 'Noticia', cronica: 'Crónica', galeria: 'Galería', previa: 'Previa', analisis: 'Análisis', entrevista: 'Entrevista' };
+export const TIPO = { noticia: 'Noticia', cronica: 'Crónica', galeria: 'Galería', previa: 'Previa', analisis: 'Análisis', entrevista: 'Entrevista', opinion: 'Opinión', fichaje: 'Fichajes', reportaje: 'Reportaje' };
+export const PLURAL = { noticia: 'Noticias', cronica: 'Crónicas', galeria: 'Galerías', previa: 'Previas', analisis: 'Análisis', entrevista: 'Entrevistas', opinion: 'Opinión', fichaje: 'Fichajes', reportaje: 'Reportajes' };
 export const tipo = n => TIPO[sin(n.tipo)] || may(n.tipo);
