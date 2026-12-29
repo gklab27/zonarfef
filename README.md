@@ -35,5 +35,12 @@ No se leen `marcadores.rfef.es` ni `resultados.rfef.es`: su `robots.txt` prohíb
 ## Carpetas
 
 - `js/datos.js` lee y calcula los datos, `js/ui.js` tiene las piezas comunes, `js/vistas.js` las páginas y `js/main.js` las rutas y el buscador.
-- `css/app.css`: estilos. Los colores están al principio.
+- `css/app.css`: estilos, en ocho bloques. Los colores, los radios y la sombra están al principio, en `:root`.
 - `herramientas/`: descarga de datos, escudos y vista previa.
+
+## Diseño
+
+- Las secciones llevan cabecera clara y las fichas (liga, equipo, partido) azul, con sus cifras y apartados.
+- El dorado marca solo lo activo, al primero y la acción principal. El rojo, lo que está en juego y las derrotas o descensos.
+- Los grupos se eligen con pastillas (`pastillas` en `js/ui.js`) y las competiciones con una hoja (`COMUN.sel` en `js/vistas.js`). No hay desplegables.
+- Las filas de partido y las tablas se adaptan al hueco que tienen (`@container`), no al ancho de la pantalla.

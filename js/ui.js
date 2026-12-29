@@ -1,12 +1,12 @@
 // Piezas que comparten las vistas
-import { esc, may, sin, corto, nombre, EQ, NAC, ESCN, GR, NG, CLUBN, estado, posible, forma, res, corta, jornada, titGrupo, evolucion } from './datos.js';
+import { esc, may, sin, corto, EQ, IX, NAC, NC, ESCN, NG, CLUBN, ahora, estado, posible, forma, suyos, res, fecha, corta, jornada, evolucion } from './datos.js';
 
 const TR = {
   lupa: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>', der: '<path d="M9 5l7 7-7 7"/>', izq: '<path d="M15 5l-7 7 7 7"/>', abajo: '<path d="M5 9l7 7 7-7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   estrella: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8-5.3-2.8-5.3 2.8 1.1-5.8L3.500 9.700l5.900-.800z"/>', casa: '<path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z"/>', balon: '<circle cx="12" cy="12" r="9"/><path d="M12 7.900l4 2.900-1.500 4.700h-5L8 10.800zM12 3.200v4.700M20.300 9.300L16 10.800M17.200 19.200l-2.700-3.700M6.800 19.200l2.700-3.700M3.700 9.300L8 10.800"/>',
   copa: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500C3.500 9 5 10.500 7.300 10.800M17 5.500h3.500c0 3.500-1.500 5-3.800 5.300M12 14v4M8 20.500h8"/>', tabla: '<path d="M9.500 6H20M9.500 12H20M9.500 18H20M4 6h1.500M4 12h1.500M4 18h1.500"/>', prensa: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7.500 9h6M7.500 12.500h6M7.500 16h4"/>',
   lugar: '<path d="M12 21c-4.500-4.600-6.800-8.200-6.800-11.200a6.800 6.800 0 0 1 13.600 0c0 3-2.300 6.600-6.800 11.200z"/><circle cx="12" cy="9.800" r="2.400"/>', silbato: '<circle cx="8.500" cy="14.500" r="5.500"/><path d="M9.500 9L20.500 6v4.300l-6.700 2.300"/>', fuera: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>', camara: '<path d="M4 7.500h4L9.500 5h5L16 7.500h4V19H4z"/><circle cx="12" cy="13" r="3.500"/>', cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="1.500"/><path d="M3.500 10h17M8 2.800V7M16 2.800V7"/>',
-  cambio: '<path class="en" d="M8 20V5M4 9l4-4 4 4"/><path class="sa" d="M16 4v15M12 15l4 4 4-4"/>', equipo: '<path d="M12 3l7.500 2.500v6c0 4.800-3.200 7.800-7.500 9.500-4.300-1.700-7.500-4.700-7.500-9.500v-6z"/>'
+  sube: '<path d="M12 15V3.5M7.500 7.500L12 3l4.500 4.500M5 12v8h14v-8"/>', cambio: '<path class="en" d="M8 20V5M4 9l4-4 4 4"/><path class="sa" d="M16 4v15M12 15l4 4 4-4"/>', equipo: '<path d="M12 3l7.500 2.500v6c0 4.800-3.200 7.800-7.500 9.500-4.300-1.700-7.500-4.700-7.500-9.500v-6z"/>'
 };
 export const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${TR[n]}</svg>`;
 export const fuera = (t, u, c = '') => `<a${c ? ` class="${c}"` : ''} href="${esc(u)}" target="_blank" rel="noopener">${t}${ico('fuera')}</a>`;
@@ -26,40 +26,73 @@ export const uGr = (g, t = '') => (NG[g] ? '#nac-' : '#grupo-') + g + (t && '--'
 export const uPar = (m, t = '') => `#partido-${m.g}-${m.id}` + (t && '--' + t);
 export const logoLiga = (c, s = 28) => `<img class="lg" src="img/${c.k === 'tercera-m' || c.s === 'm' ? 'tercera-m' : c.k === 'tercera-f' || c.s === 'f' ? 'tercera-f' : 'rffm'}.webp" alt="" width="${s}" height="${s}">`;
 export const MODO = { 1: 'Fútbol 11', 2: 'Fútbol 7', 3: 'Fútbol sala', 4: 'Debutantes' };
-export const nº = n => n.toLocaleString('es-ES');
+export const nº = n => n.toLocaleString('es-ES', { useGrouping: 'always' });
 export const aviso = (t, p, h = '') => `<div class="aviso"><b>${t}</b><p>${p}</p>${h}</div>`;
 export const seccion = (t, h, mas = '', c = '') => `<section class="sec ${c}"><div class="wrap"><header><h2>${t}</h2>${mas}</header>${h}</div></section>`;
 export const mas = (t, u) => `<a class="mas" href="${u}">${t}${ico('der')}</a>`;
 export const tabs = (u, act, l) => `<nav class="tabs" aria-label="Apartados"><div class="wrap">${l.map(([k, t]) => `<a href="${u}${k ? '--' + k : ''}"${k === act ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</div></nav>`;
+export const segmento = (a, l, act, n) => `<div class="seg" role="group" aria-label="${n}">${l.map(([k, t]) => `<button type="button" data-a="${a}" data-id="${k}" aria-pressed="${k === act}">${t}</button>`).join('')}</div>`;
+
+// ───────── Elegir competición y grupo: los grupos, siempre a la vista y de un toque
+const REGION = [[/Comunidad de /, ''], [/Comunidad Valenciana/, 'Valencia'], [/Región de /, ''], [/Islas /, ''], [/ Oriental/, ' Or.'], [/ Occidental/, ' Occ.']];
+export const nGrupo = n => { const m = n.match(/^Grupo (\d+) · (.+)$/); return m ? `${m[1]} ${REGION.reduce((s, [a, b]) => s.replace(a, b), m[2])}` : n.replace(/^Grupo (?=\S{1,4}$)/i, ''); };
+export const pastillas = (gs, act, url, max = 99) => { const l = gs.slice(0, max), num = l.every(g => nGrupo(g.n) !== g.n), cab = num && !/ /.test(nGrupo(l[0].n)); return `<nav class="gps" aria-label="Grupos">${cab ? '<span>Grupo</span>' : ''}${l.map(g => `<a href="${url(g.id)}"${g.id === act ? ' aria-current="page"' : ''}${num ? ` aria-label="${esc(g.n)}"` : ''}>${esc(nGrupo(g.n))}</a>`).join('')}</nav>`; };
+export const urlLiga = c => c.rondas ? '#' + c.id : c.g.length > 1 ? (NC[c.id] ? '#rfef-' : '#liga-') + c.id : uGr(c.g[0].id);
+export const urlGrupo = g => g === 'tercera-federacion-7' && madrid7() ? uGr(madrid7()) : uGr(g);
+export const madrid7 = () => IX.ligas.find(c => c.k === 'tercera-m')?.g[0].id;
+// Una competición en una línea: el nombre y, si tiene varios, sus grupos
+export function filaLiga(c, url = urlGrupo, todos = false) {
+  const gs = c.g || [], uno = gs.length < 2, et = `${c.m > 1 ? `<em>${MODO[c.m]}</em>` : ''}${c.copa ? '<em class="cp">Copa</em>' : ''}`;
+  if (c.rondas) return `<li><a class="n" href="#${c.id}"><span>${esc(c.n)}</span><small>${esc(c.rondas.at(-1)[0])}</small>${ico('der')}</a></li>`;
+  return `<li>${uno || !todos ? `<a class="n" href="${uno ? url(gs[0].id) : urlLiga(c)}"><span>${esc(c.n)}</span>${et}${uno ? ico('der') : ''}</a>` : `<p class="n"><span>${esc(c.n)}</span>${et}</p>`}${uno ? '' : pastillas(gs, '', url, todos ? 99 : 18).replace('<span>Grupo</span>', '') + (!todos && gs.length > 18 ? `<a class="mas" href="${urlLiga(c)}">Todos</a>` : '')}</li>`;
+}
+
+// ───────── Hoja (abajo en el móvil, centrada en el ordenador) y avisos breves
+const H = () => document.getElementById('hoja');
+export function hoja(t, h) { const d = H(); document.getElementById('hoja-t').textContent = t; const c = document.getElementById('hoja-c'); c.innerHTML = h; c.scrollTop = 0; if (!d.open) d.showModal(); }
+let tn; export function nube(h) { const n = document.getElementById('nube'); n.innerHTML = h; n.hidden = false; clearTimeout(tn); tn = setTimeout(() => { n.hidden = true; }, 4500); }
+export async function comparte() {
+  const url = location.href, title = document.title;
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); nube('Enlace copiado'); } catch { nube('No se ha podido copiar. Copia la dirección de la barra del navegador.'); }
+}
+export const compartir = `<button type="button" class="bt" data-a="comparte" aria-label="Compartir">${ico('sube')}<span>Compartir</span></button>`;
 
 // ───────── Mi zona: se guarda en este navegador
 const K = 'zonarfef.sigue'; let SIG; try { SIG = JSON.parse(localStorage.getItem(K)); } catch { } SIG = { e: [], g: [], ...SIG };
 export const sigue = SIG;
 export const cambia = (t, id) => { const l = SIG[t], i = l.indexOf(id); i < 0 ? l.push(id) : l.splice(i, 1); try { localStorage.setItem(K, JSON.stringify(SIG)); } catch { } return i < 0; };
-export const estrella = (t, id, n) => { const s = SIG[t].includes(id); return `<button type="button" class="fav" data-a="fav" data-t="${t}" data-id="${id}" aria-pressed="${s}" aria-label="${s ? 'Dejar de seguir' : 'Seguir'}: ${esc(n)}">${ico('estrella')}<span>${s ? 'Siguiendo' : 'Seguir'}</span></button>`; };
+export const estrella = (t, id, n) => { const s = SIG[t].includes(id); return `<button type="button" class="bt fav" data-a="fav" data-t="${t}" data-id="${id}" data-n="${esc(n)}" aria-pressed="${s}">${ico('estrella')}<span>${s ? 'Siguiendo' : 'Seguir'}</span></button>`; };
 
-// ───────── Partido en una fila
+// ───────── Partido en una fila. En estrecho va en dos líneas y en ancho en una: lo decide el hueco, no la pantalla
 export function fila(m, o = {}) {
-  const s = estado(m), h = s.juego ? '<b class="viv">En juego</b>' : o.fecha ? `<b>${m.d ? corta(m.d) : ''}</b><small>${m.h || (s.fin ? 'Final' : 'Sin hora')}</small>` : s.fin ? `<b>Final</b><small>${m.h}</small>` : `<b>${m.h || 'Sin hora'}</b>${s.paso ? '<small>Sin resultado</small>' : ''}`;
-  const e = (i, k, a, b) => `<span class="eq ${k}${s.fin && a < b ? ' per' : ''}${o.yo === i ? ' yo' : ''}">${escudo(i, 26)}<span>${esc(corto(i))}</span></span>`, r = o.yo && s.fin ? res({ ...m, ...s }, o.yo) : '';
-  return `<li><a class="par${s.juego ? ' juego' : ''}" href="${uPar(m)}" data-m="${m.id}"${posible(m) ? ` data-vivo="${m.g}|${m.nj}"` : ''}><span class="cu">${h}</span>${e(m.l, 'l', s.gl, s.gv)}<span class="mk">${s.gl == null ? '<i>–</i><i>–</i>' : `<i>${s.gl}</i><i>${s.gv}</i>`}</span>${e(m.v, 'v', s.gv, s.gl)}${r ? `<em class="rs ${r}" title="${{ G: 'Ganado', E: 'Empatado', P: 'Perdido' }[r]}">${r}</em>` : ''}</a></li>`;
+  const s = estado(m), hay = s.gl != null, hora = m.h || 'Sin hora', d = m.d ? may(fecha(m.d, { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')) : 'Sin fecha', gana = hay ? Math.sign(s.gl - s.gv) : 0;
+  const cu = s.juego ? '<b class="viv">En juego</b>' : o.fecha ? `<b>${o.fecha === 2 ? corta(m.d) : d}</b>${hay ? '' : `<small class="ho">${hora}</small>`}` : hay ? '<b>Final</b>' : `<b class="ho">${hora}</b>${s.paso ? '<small>Sin resultado</small>' : ''}`;
+  const eq = (i, k, r) => `<span class="eq ${k}${o.yo === i ? ' yo' : r > 0 ? ' gan' : r < 0 ? ' per' : ''}">${escudo(i, 26)}<span>${esc(corto(i))}</span></span>`, r = o.yo && s.fin ? res({ ...m, ...s }, o.yo) : '';
+  return `<li><a class="par${s.juego ? ' juego' : ''}${hay ? '' : ' por'}" href="${uPar(m)}"${posible(m) ? ` data-vivo="${m.g}|${m.nj}"` : ''}><span class="cu">${cu}</span>${eq(m.l, 'l', gana)}<span class="mk${hay ? '' : m.h ? ' no' : ' no sh'}">${hay ? `<i${gana < 0 ? ' class="m"' : ''}>${s.gl}</i><i${gana > 0 ? ' class="m"' : ''}>${s.gv}</i>` : hora}</span>${eq(m.v, 'v', -gana)}${r ? `<em class="rs ${r}" title="${RES[r]}">${r}</em>` : m.w ? `<span class="lu">${esc(m.w)}</span>` : ''}</a></li>`;
 }
-export const filas = (ps, o) => `<ul class="pars">${ps.map(m => fila(m, o)).join('')}</ul>`;
+const RES = { G: 'Ganado', E: 'Empatado', P: 'Perdido' };
+export const filas = (ps, o = {}) => `<ul class="pars${o.solo ? ' sc' : o.fecha ? ' fe' : ''}${o.yo || ps.some(m => m.w) ? '' : ' nv'}">${ps.map(m => fila(m, o)).join('')}</ul>`;
+export const racha = (D, i, enlaza = true) => forma(D, i).map(m => { const k = res(m, i), t = esc(`${corto(m.l)} ${m.gl}-${m.gv} ${corto(m.v)}`); return enlaza ? `<a href="${uPar(m)}" class="rs ${k}" title="${t}">${k}</a>` : `<span class="rs ${k}" title="${t}">${k}</span>`; }).join('');
+export const proximo = (D, i) => { const a = ahora().d; return suyos(D, i).find(m => m.gl == null && m.d >= a); };
 
-// ───────── Clasificación
+// ───────── Clasificación. En el móvil se elige qué columnas se ven, para no tener que arrastrar la tabla
 export const dg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+export const VISTA = { v: 'corta' };
 export function tabla(rs, o = {}) {
-  const z = o.z || [], us = z.filter((_, i) => rs.some(r => r[8] === i)), D = o.D && !o.D.nac ? o.D : null, s = rs.filter(r => r[9]);
-  const f = r => D ? `<td class="fo">${forma(D, r[0]).map(m => { const k = res(m, r[0]); return `<a href="${uPar(m)}" class="rs ${k}" title="${esc(`${corto(m.l)} ${m.gl}-${m.gv} ${corto(m.v)}`)}">${k}</a>`; }).join('')}</td>` : '';
-  const l = o.solo ? rs.map((r, i) => [r, i]).filter(([r, i]) => o.solo(r, i)) : rs.map((r, i) => [r, i]);
-  return `<div class="tb${o.mini ? ' mini' : ''}"><div class="scroll"><table><thead><tr><th class="ps" scope="col">#</th><th class="name" scope="col">Equipo</th><th scope="col"><abbr title="Puntos">Pts</abbr></th><th scope="col"><abbr title="Partidos jugados">PJ</abbr></th>${o.mini ? '' : `<th scope="col"><abbr title="Ganados">G</abbr></th><th scope="col"><abbr title="Empatados">E</abbr></th><th scope="col"><abbr title="Perdidos">P</abbr></th><th scope="col"><abbr title="Goles a favor">GF</abbr></th><th scope="col"><abbr title="Goles en contra">GC</abbr></th>`}<th scope="col"><abbr title="Diferencia de goles">DG</abbr></th>${D ? '<th scope="col" class="fo">Últimos 5</th>' : ''}</tr></thead><tbody>${l.map(([r, i]) => { const u = uEq(r[0]), n = `${escudo(r[0], 24)}<span>${esc(corto(r[0]))}</span>`; return `<tr${o.yo?.includes(r[0]) ? ' class="yo"' : ''}><td class="ps ${r[8] >= 0 && z[r[8]] ? 'z' + z[r[8]][1] : ''}">${i + 1}</td><th class="name" scope="row">${u ? `<a href="${u}">${n}</a>` : `<span class="nl">${n}</span>`}</th><td class="pt">${r[7]}</td><td>${r[1]}</td>${o.mini ? '' : `<td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td>`}<td>${dg(r[5] - r[6])}</td>${f(r)}</tr>`; }).join('')}</tbody></table></div>${us.length && !o.solo ? `<ul class="ley">${us.map(x => `<li><i class="z${x[1]}"></i>${esc(x[0])}</li>`).join('')}</ul>` : ''}${s.length && !o.mini ? `<p class="nota">Con sanción de puntos: ${s.map(r => `${esc(corto(r[0]))} (${r[9] > 0 ? '−' : '+'}${Math.abs(r[9])})`).join(', ')}.</p>` : ''}</div>`;
+  const z = o.z || [], us = z.filter((_, i) => rs.some(r => r[8] === i)), D = o.D && !o.D.nac ? o.D : null, s = rs.filter(r => r[9]), m = o.mini;
+  const th = (t, a, c = '') => `<th scope="col"${c ? ` class="${c}"` : ''}><abbr title="${a}">${t}</abbr></th>`, l = rs.map((r, i) => [r, i]).filter(([r, i]) => !o.solo || o.solo(r, i));
+  const pie = r => { if (!D) return ''; const p = proximo(D, r[0]), v = p && (p.l === r[0] ? p.v : p.l); return `<td class="fo"><div>${racha(D, r[0])}</div></td><td class="px">${p ? `<a href="${uPar(p)}" title="${esc(`${corta(p.d)}${p.h ? ', ' + p.h : ''}: ${corto(p.l)} - ${corto(p.v)}`)}" aria-label="${esc(`Próximo: ${corto(p.l)} - ${corto(p.v)}`)}">${escudo(v, 24)}</a>` : ''}</td>`; };
+  const filaT = ([r, i]) => { const u = uEq(r[0]), n = `${escudo(r[0], 24)}<span>${esc(corto(r[0]))}</span>`; return `<tr${o.yo?.includes(r[0]) ? ' class="yo"' : ''}><td class="ps"><i${r[8] >= 0 && z[r[8]] ? ` class="z${z[r[8]][1]}"` : ''}>${i + 1}</i></td><th class="name" scope="row">${u ? `<a href="${u}">${n}</a>` : `<span class="nl">${n}</span>`}</th><td class="pt">${r[7]}</td><td class="pj">${r[1]}</td>${m ? '' : `<td class="x">${r[2]}</td><td class="x">${r[3]}</td><td class="x">${r[4]}</td><td class="x">${r[5]}</td><td class="x">${r[6]}</td>`}<td class="dg">${dg(r[5] - r[6])}</td>${pie(r)}</tr>`; };
+  const ver = m ? '' : `<div class="verm" role="group" aria-label="Columnas">${[['corta', 'Resumida'], ['completa', 'Completa'], ...(D ? [['forma', 'Racha']] : [])].map(([k, t]) => `<button type="button" data-a="ver" data-id="${k}" aria-pressed="${VISTA.v === k}">${t}</button>`).join('')}</div>`;
+  return `<div class="tb${m ? ' mini' : ''}">${ver}<div class="scroll"${m ? '' : ` data-ver="${VISTA.v === 'forma' && !D ? 'corta' : VISTA.v}"`}><table><thead><tr>${th('#', 'Puesto', 'ps')}<th class="name" scope="col">Equipo</th>${th('Pts', 'Puntos')}${th('PJ', 'Partidos jugados', 'pj')}${m ? '' : th('G', 'Ganados', 'x') + th('E', 'Empatados', 'x') + th('P', 'Perdidos', 'x') + th('GF', 'Goles a favor', 'x') + th('GC', 'Goles en contra', 'x')}${th('DG', 'Diferencia de goles', 'dg')}${D ? '<th scope="col" class="fo">Últimos 5</th>' + th('Próx.', 'Próximo rival', 'px') : ''}</tr></thead><tbody>${l.map(filaT).join('')}</tbody></table></div>${us.length && !o.solo ? `<ul class="ley">${us.map(x => `<li><i class="z${x[1]}"></i>${esc(x[0])}</li>`).join('')}</ul>` : ''}${s.length && !m ? `<p class="nota">Con sanción de puntos: ${s.map(r => `${esc(corto(r[0]))} (${r[9] > 0 ? '−' : '+'}${Math.abs(r[9])})`).join(', ')}.</p>` : ''}</div>`;
 }
 
 // ───────── Puesto en cada jornada
 export function grafica(D, i) {
   const p = evolucion(D, i), N = D.t.length; if (p.length < 3) return '';
-  const W = 640, H = 220, x = k => 34 + k * (W - 50) / (p.length - 1), y = v => 14 + (v - 1) * (H - 44) / (N - 1), g = [1, Math.round(N / 2), N], z = p.at(-1), paso = Math.ceil(p.length / 8);
-  return `<figure class="graf"><figcaption>Puesto al acabar cada jornada</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Del puesto ${p[0][1]} al ${z[1]} en ${p.length} jornadas">${g.map(v => `<path class="gr" d="M34 ${y(v)}H${W - 10}"/><text class="gy" x="26" y="${y(v) + 5}">${v}</text>`).join('')}<path class="ln" d="M${p.map((q, k) => `${x(k).toFixed(1)} ${y(q[1]).toFixed(1)}`).join('L')}"/>${p.map((q, k) => `<circle cx="${x(k).toFixed(1)}" cy="${y(q[1]).toFixed(1)}" r="${k === p.length - 1 ? 7 : 4}"${k === p.length - 1 ? ' class="fin"' : ''}><title>${esc(jornada(q[0]))}: ${q[1]}.º</title></circle>${(k % paso === 0 && p.length - 1 - k >= paso) || k === p.length - 1 ? `<text class="gx" x="${x(k).toFixed(1)}" y="${H - 4}">${esc(/^\d+$/.test(q[0]) ? 'J' + q[0] : '')}</text>` : ''}`).join('')}</svg></figure>`;
+  const chico = innerWidth < 720, W = chico ? 340 : 640, H = chico ? 200 : 220, x = k => 34 + k * (W - 50) / (p.length - 1), y = v => 14 + (v - 1) * (H - 44) / (N - 1), g = [1, Math.round(N / 2), N], z = p.at(-1), paso = Math.ceil(p.length / (chico ? 5 : 8));
+  return `<figure class="pan graf"><figcaption>Puesto al acabar cada jornada</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Del puesto ${p[0][1]} al ${z[1]} en ${p.length} jornadas">${g.map(v => `<path class="gr" d="M34 ${y(v)}H${W - 10}"/><text class="gy" x="26" y="${y(v) + 5}">${v}</text>`).join('')}<path class="ln" d="M${p.map((q, k) => `${x(k).toFixed(1)} ${y(q[1]).toFixed(1)}`).join('L')}"/>${p.map((q, k) => `<circle cx="${x(k).toFixed(1)}" cy="${y(q[1]).toFixed(1)}" r="${k === p.length - 1 ? 7 : chico ? 3 : 4}"${k === p.length - 1 ? ' class="fin"' : ''}><title>${esc(jornada(q[0]))}: ${q[1]}.º</title></circle>${(k % paso === 0 && p.length - 1 - k >= paso) || k === p.length - 1 ? `<text class="gx" x="${x(k).toFixed(1)}" y="${H - 4}">${esc(/^\d+$/.test(q[0]) ? 'J' + q[0] : '')}</text>` : ''}`).join('')}</svg></figure>`;
 }
 export const barra = (a, b, t, f = x => x) => { const s = a + b || 1; return `<li><b>${f(a)}</b><span>${t}</span><b>${f(b)}</b><i style="--a:${(a / s * 100).toFixed(1)}%"></i></li>`; };
 export const foto = (f, chica) => !f ? "" : SUELTAS[f[0]] ? SUELTAS[f[0]] : /^https?:/.test(f[0]) ? f[0] : `contenido/fotos/${f[0]}${chica ? '-m' : ''}.webp`;
