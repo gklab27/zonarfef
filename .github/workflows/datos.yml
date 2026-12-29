@@ -1,0 +1,35 @@
+name: Datos nacionales y contenido
+# Los resultados de la RFFM no se descargan aquí: la web los lee del repositorio marcador-madrid, que ya los actualiza.
+# Esto trae las competiciones nacionales (lunes a viernes de madrugada y fines de semana por la noche) y las noticias y fotos del panel.
+on:
+  schedule:
+    - cron: "17 4 * * *"
+    - cron: "43 21 * * 0,6"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: datos
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pillow
+      - run: python3 herramientas/sync_nacional.py
+        env:
+          CONTACTO: ${{ vars.CONTACTO || 'low-volume read-only league table reader' }}
+      - run: python3 herramientas/sync_contenido.py
+      - run: python3 herramientas/escudos_nacionales.py
+      - name: Guardar si hay cambios
+        run: |
+          git add datos contenido img
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Datos nacionales y contenido"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

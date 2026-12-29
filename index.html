@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ZONARFEF</title>
+<meta name="claude:search" content="Web de fútbol modesto español: resultados, partidos por día, clasificaciones, calendarios, equipos, goleadores y actas de la RFFM y la RFEF, con noticias y galerías de fotos. Se busca un equipo o una liga, se elige la jornada y se siguen los equipos favoritos. Azul marino, dorado y blanco, al estilo de un medio deportivo o una app de marcadores.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Resultados, clasificaciones, partidos, plantillas y actas de todas las categorías de la RFFM y la RFEF, con las noticias del fútbol modesto.">
+<meta name="theme-color" content="#0a1424">
+<link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="preload" href="fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="salta" href="#contenido">Saltar al contenido</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#inicio" aria-label="ZONARFEF, inicio"><img src="img/logo.png" alt="" width="40" height="40"><b>ZONARFEF</b><img id="lazo" src="img/lazo.webp" alt="Lazo de luto" width="14" height="24" hidden></a>
+  <nav id="nav" aria-label="Secciones">
+    <a data-nav="partidos" href="#partidos">Partidos</a><a data-nav="clasificaciones" href="#clasificaciones">Clasificaciones</a><a data-nav="competiciones" href="#competiciones">Competiciones</a><a data-nav="equipos" href="#equipos">Equipos</a><a data-nav="noticias" href="#noticias">Noticias</a><a data-nav="galerias" href="#galerias">Galerías</a><a data-nav="mi-zona" href="#mi-zona">Mi zona</a>
+  </nav>
+  <button type="button" class="lupa" data-a="buscar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><span>Buscar</span></button>
+  <button type="button" class="ham" id="b-menu" data-a="menu" aria-expanded="false" aria-controls="nav" aria-label="Menú"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></header>
+<main id="contenido" tabindex="-1"><div class="carga pag"></div></main>
+<footer class="pie"><div class="wrap">
+  <div><p class="logo"><img src="img/logo.png" alt="" width="40" height="40"><b>ZONARFEF</b></p><p>El medio de referencia del fútbol semiprofesional en España. Resultados, clasificaciones y las historias de los clubes que sostienen el fútbol modesto.</p><p class="red"><a href="https://www.instagram.com/zonarfef/" target="_blank" rel="noopener">Instagram</a><a href="https://x.com/zona_rfef" target="_blank" rel="noopener">X</a></p></div>
+  <nav aria-label="Datos"><h2>Datos</h2><a href="#partidos">Partidos</a><a href="#clasificaciones">Clasificaciones</a><a href="#competiciones">Competiciones</a><a href="#equipos">Equipos</a><a href="#mi-zona">Mi zona</a></nav>
+  <nav aria-label="RFEF"><h2>RFEF</h2><a href="#rfef-primera-federacion">Primera Federación</a><a href="#rfef-segunda-federacion">Segunda Federación</a><a href="#rfef-tercera-federacion">Tercera Federación</a><a href="#rfef-segunda-federacion-femenina">Segunda Federación Femenina</a><a href="#copa-del-rey">Copa del Rey</a></nav>
+  <nav aria-label="ZONARFEF"><h2>ZONARFEF</h2><a href="#noticias">Noticias</a><a href="#galerias">Galerías</a><a href="#contacto">Contacto</a><a href="#fuentes">Fuentes de los datos</a><a href="#aviso-legal">Aviso legal</a><a href="#privacidad">Privacidad</a></nav>
+  <p class="leg">© 2026 ZONARFEF. Medio independiente: no pertenece a la RFEF ni a la RFFM.</p>
+</div></footer>
+<nav class="abajo" aria-label="Accesos"><a data-nav="inicio" href="#inicio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z"/></svg>Inicio</a><a data-nav="partidos" href="#partidos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.900l4 2.900-1.500 4.700h-5L8 10.800zM12 3.200v4.700M20.300 9.300L16 10.800M17.200 19.200l-2.700-3.700M6.800 19.200l2.700-3.700M3.700 9.300L8 10.800"/></svg>Partidos</a><a data-nav="clasificaciones" href="#clasificaciones"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6H20M9.500 12H20M9.500 18H20M4 6h1.500M4 12h1.500M4 18h1.500"/></svg>Tablas</a><a data-nav="noticias" href="#noticias"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7.500 9h6M7.500 12.500h6M7.500 16h4"/></svg>Noticias</a><a data-nav="mi-zona" href="#mi-zona"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1.100 5.800-5.300-2.800-5.300 2.800 1.100-5.800L3.500 9.700l5.900-.800z"/></svg>Mi zona</a></nav>
+<dialog id="buscador" aria-label="Buscar"><form><label for="q" class="oc">Buscar</label><input id="q" type="search" placeholder="Equipo, liga o noticia" autocomplete="off"><button type="button" data-v="x">Cerrar</button></form><div id="res" aria-live="polite"></div></dialog>
+<dialog id="visor" aria-label="Foto ampliada"><img src="data:," alt=""><p></p><button type="button" data-v="-1" aria-label="Anterior"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-v="1" aria-label="Siguiente"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" data-v="x" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></dialog>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

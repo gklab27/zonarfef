@@ -1,0 +1,12 @@
+# La web no necesita compilarse: se publica la carpeta tal cual, con la función que lee plantillas, actas y marcadores en directo.
+[build]
+  publish = "."
+  functions = "netlify/functions"
+[[headers]]
+  for = "/fuentes/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/contenido/fotos/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
