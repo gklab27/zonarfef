@@ -24,7 +24,10 @@ export function escudo(i, s = 24) {
 export const uEq = i => i in NAC.equipos ? (CLUBN[i] ? `#club-${i}` : '') : `#equipo-${i}`;
 export const uGr = (g, t = '') => (NG[g] ? '#nac-' : '#grupo-') + g + (t && '--' + t);
 export const uPar = (m, t = '') => `#partido-${m.g}-${m.id}` + (t && '--' + t);
-export const logoLiga = (c, s = 28) => `<img class="lg" src="img/${c.k === 'tercera-m' || c.s === 'm' ? 'tercera-m' : c.k === 'tercera-f' || c.s === 'f' ? 'tercera-f' : 'rffm'}.webp" alt="" width="${s}" height="${s}">`;
+// Cada liga de la RFEF lleva su logo (img/), las copas un trofeo y lo demás el de la RFFM
+const LOGO = { 'primera-federacion': 'primera-m', 'segunda-federacion': 'segunda-m', 'tercera-federacion': 'tercera-m', 'tercera-m': 'tercera-m', 'primera-federacion-femenina': 'primera-segunda-f', 'segunda-federacion-femenina': 'primera-segunda-f', 'tercera-federacion-femenina': 'tercera-f', 'tercera-f': 'tercera-f', 'juvenil-dh': 'juvenil-dh' };
+export const logoLiga = (c, s = 28) => c.rondas ? `<svg class="lg" viewBox="0 0 40 40" width="${s}" height="${s}" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#fff"/><circle cx="20" cy="20" r="17" fill="none" stroke="var(--oro)" stroke-width="3"/><g transform="translate(8.6 8.300) scale(.95)" fill="none" stroke="var(--navy)" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">${TR.copa}</g></svg>` : `<img class="lg" src="img/${LOGO[c.id] || LOGO[c.k] || 'rffm'}.webp" alt="" width="${s}" height="${s}">`;
+export const logoPropia = (p, s) => logoLiga({ id: /honor juvenil/i.test(p.n) ? 'juvenil-dh' : '' }, s);
 export const MODO = { 1: 'Fútbol 11', 2: 'Fútbol 7', 3: 'Fútbol sala', 4: 'Debutantes' };
 export const nº = n => n.toLocaleString('es-ES', { useGrouping: 'always' });
 export const aviso = (t, p, h = '') => `<div class="aviso"><b>${t}</b><p>${p}</p>${h}</div>`;
@@ -42,9 +45,9 @@ export const urlGrupo = g => g === 'tercera-federacion-7' && madrid7() ? uGr(mad
 export const madrid7 = () => IX.ligas.find(c => c.k === 'tercera-m')?.g[0].id;
 // Una competición en una línea: el nombre y, si tiene varios, sus grupos
 export function filaLiga(c, url = urlGrupo, todos = false) {
-  const gs = c.g || [], uno = gs.length < 2, et = `${c.m > 1 ? `<em>${MODO[c.m]}</em>` : ''}${c.copa ? '<em class="cp">Copa</em>' : ''}`;
-  if (c.rondas) return `<li><a class="n" href="#${c.id}"><span>${esc(c.n)}</span><small>${esc(c.rondas.at(-1)[0])}</small>${ico('der')}</a></li>`;
-  return `<li>${uno || !todos ? `<a class="n" href="${uno ? url(gs[0].id) : urlLiga(c)}"><span>${esc(c.n)}</span>${et}${uno ? ico('der') : ''}</a>` : `<p class="n"><span>${esc(c.n)}</span>${et}</p>`}${uno ? '' : pastillas(gs, '', url, todos ? 99 : 18).replace('<span>Grupo</span>', '') + (!todos && gs.length > 18 ? `<a class="mas" href="${urlLiga(c)}">Todos</a>` : '')}</li>`;
+  const gs = c.g || [], uno = gs.length < 2, lg = c.s ? logoLiga(c, 28) : '', et = `${c.m > 1 ? `<em>${MODO[c.m]}</em>` : ''}${c.copa ? '<em class="cp">Copa</em>' : ''}`;
+  if (c.rondas) return `<li><a class="n" href="#${c.id}">${lg}<span>${esc(c.n)}</span><small>${esc(c.rondas.at(-1)[0])}</small>${ico('der')}</a></li>`;
+  return `<li>${uno || !todos ? `<a class="n" href="${uno ? url(gs[0].id) : urlLiga(c)}">${lg}<span>${esc(c.n)}</span>${et}${uno ? ico('der') : ''}</a>` : `<p class="n">${lg}<span>${esc(c.n)}</span>${et}</p>`}${uno ? '' : pastillas(gs, '', url, todos ? 99 : 18).replace('<span>Grupo</span>', '') + (!todos && gs.length > 18 ? `<a class="mas" href="${urlLiga(c)}">Todos</a>` : '')}</li>`;
 }
 
 // ───────── Hoja (abajo en el móvil, centrada en el ordenador) y avisos breves

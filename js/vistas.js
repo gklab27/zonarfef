@@ -3,7 +3,7 @@ import C from './config.js';
 import * as D from './datos.js';
 import * as U from './ui.js';
 const { esc, sin, may, corto, nombre, GR, LI, NG, NC, CLUBN, ahora, fecha, corta, suma, iso, titGrupo, jornada, varios } = D;
-const { ico, fuera, escudo, uEq, uGr, uPar, logoLiga, MODO, nº, aviso, seccion, mas, tabs, filas, filaLiga, tabla, foto, fechaL, tipo, urlLiga, urlGrupo, madrid7 } = U;
+const { ico, fuera, escudo, uEq, uGr, uPar, logoLiga, logoPropia, MODO, nº, aviso, seccion, mas, tabs, filas, filaLiga, tabla, foto, fechaL, tipo, urlLiga, urlGrupo, madrid7 } = U;
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const NIVEL = { 1: 'Primera', 2: 'Segunda', 3: '1.ª RFEF', 4: '2.ª RFEF', 5: '3.ª RFEF', 6: 'Autonómica', 7: 'Regional' };
 const oficial = (s, g) => { const c = GR[g].liga; return `https://www.rffm.es/competicion/${s}?temporada=${D.IX.sid}&tipojuego=${c.m}&competicion=${c.id}&grupo=${g}`; };
@@ -116,9 +116,9 @@ const menuCats = (act, url) => { const c = CATS(), f = ([k, n, l]) => [k, n, l.l
 let QL = '', KANT;
 export async function competiciones(_, k) {
   if (k !== KANT) { QL = ''; KANT = k; }
-  const C2 = CATS(), act = C2.find(x => x[0] === k) || C2[0], w = sin(QL).split(/\s+/).filter(Boolean), propia = (s) => s === 'm' ? D.PROPIAS.map((p, i) => `<li><a class="n" href="#propia-${i}"><span>${esc(p.n)}</span><small>Grupo de Madrid</small>${ico('der')}</a></li>`).join('') : '';
+  const C2 = CATS(), act = C2.find(x => x[0] === k) || C2[0], w = sin(QL).split(/\s+/).filter(Boolean), propia = (s) => s === 'm' ? D.PROPIAS.map((p, i) => `<li><a class="n" href="#propia-${i}">${logoPropia(p, 28)}<span>${esc(p.n)}</span><small>Grupo de Madrid</small>${ico('der')}</a></li>`).join('') : '';
   const bloque = ([id, n, l], q) => { const v = q ? l.filter(c => w.every(x => sin(`${n} ${c.n} ${MODO[c.m] || ''}`).includes(x))) : l; if (!v.length) return ''; const rf = id.startsWith('rfef'), t3f = id === 'rfef-f' && D.IX.ligas.find(c => c.k === 'tercera-f'), ms = rf ? [0] : [...new Set(v.map(c => c.m))].sort();
-    return ms.map(m => `<section class="pan"><h2>${logoLiga(rf ? { s: id.at(-1) } : v[0], 26)}${esc(n)}${ms.length > 1 ? `, ${MODO[m].toLowerCase()}` : ''}</h2><ul class="ligs">${v.filter(c => rf || c.m === m).map(c => filaLiga(ms.length > 1 ? { ...c, m: 1 } : c)).join('')}${rf && !q ? propia(id.at(-1)) + (t3f ? `<li><a class="n" href="${uGr(t3f.g[0].id)}"><span>Tercera Federación Femenina</span><small>Grupo de Madrid</small>${ico('der')}</a></li>` : '') : ''}</ul></section>`).join(''); };
+    return ms.map(m => `<section class="pan"><h2>${rf ? '' : logoLiga(v[0], 26)}${esc(n)}${ms.length > 1 ? `, ${MODO[m].toLowerCase()}` : ''}</h2><ul class="ligs">${v.filter(c => rf || c.m === m).map(c => filaLiga(ms.length > 1 ? { ...c, m: 1 } : c)).join('')}${rf && !q ? propia(id.at(-1)) + (t3f ? `<li><a class="n" href="${uGr(t3f.g[0].id)}">${logoLiga(t3f, 28)}<span>Tercera Federación Femenina</span><small>Grupo de Madrid</small>${ico('der')}</a></li>` : '') : ''}</ul></section>`).join(''); };
   const lista = () => { return w.length ? C2.map(x => bloque(x, 1)).join('') || aviso('Ninguna competición con ese nombre', 'Prueba con menos letras.') : bloque(act) + (act === C2[0] ? bloque(C2[1]) : ''); };
   return {
     t: 'Competiciones', h: cab([['Inicio', '#inicio'], ['Competiciones']], 'Competiciones', `Temporada ${D.IX.temporada}. Pulsa el número para ir directamente a un grupo.`)
@@ -175,7 +175,7 @@ export async function nac([, ...r], tab = '') {
 export async function propia([, i]) {
   const p = D.PROPIAS[i]; if (!p) return; const z = p.z.map(x => [x[0], x[1]]), rs = p.t.map((r, k) => [r[0], ...r.slice(1), p.z.findIndex(x => k + 1 >= x[2] && k + 1 <= x[3]), 0]);
   const n = x => x.replace(/ U19$/, ''), h = `<div class="tb"><div class="scroll"><table><thead><tr><th class="ps">#</th><th class="name">Equipo</th><th>Pts</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th></tr></thead><tbody>${rs.map((r, k) => `<tr><td class="ps"><i${r[8] >= 0 ? ` class="z${z[r[8]][1]}"` : ''}>${k + 1}</i></td><th class="name" scope="row"><span class="nl"><span>${esc(n(r[0]))}</span></span></th><td class="pt">${r[7]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${U.dg(r[5] - r[6])}</td></tr>`).join('')}</tbody></table></div><ul class="ley">${z.map(x => `<li><i class="z${x[1]}"></i>${esc(x[0])}</li>`).join('')}</ul></div>${p.p.length ? `<h3 class="fd">Últimos resultados</h3><ul class="pars">${p.p.map(m => `<li><span class="par"><span class="cu"><b>${corta(iso(m[4]))}</b><small>${m[4].slice(11, 16)}</small></span><span class="eq l"><span>${esc(m[0])}</span></span><span class="mk"><i>${m[2] ?? '–'}</i><i>${m[3] ?? '–'}</i></span><span class="eq v"><span>${esc(m[1])}</span></span></span></li>`).join('')}</ul>` : ''}`;
-  return { t: p.n, h: cab([['Competiciones', '#competiciones--rfef-m'], [p.n]], p.n, 'Grupo de Madrid', logoLiga({ s: 'm' }, 64)) + cuerpo(h + `<p class="nota fte">Clasificación introducida por la redacción de ZONARFEF, con fecha ${fecha(iso(p.act), { day: 'numeric', month: 'long', year: 'numeric' })}.</p>`) };
+  return { t: p.n, h: cab([['Competiciones', '#competiciones--rfef-m'], [p.n]], p.n, 'Grupo de Madrid', logoPropia(p, 64)) + cuerpo(h + `<p class="nota fte">Clasificación introducida por la redacción de ZONARFEF, con fecha ${fecha(iso(p.act), { day: 'numeric', month: 'long', year: 'numeric' })}.</p>`) };
 }
 export async function copa(p) {
   const c = NC[p.join('-')]; if (!c) return; const L = [...c.rondas].reverse();

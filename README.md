@@ -36,6 +36,7 @@ No se leen `marcadores.rfef.es` ni `resultados.rfef.es`: su `robots.txt` prohíb
 
 - `js/datos.js` lee y calcula los datos, `js/ui.js` tiene las piezas comunes, `js/vistas.js` las páginas y `js/main.js` las rutas y el buscador.
 - `css/app.css`: estilos, en ocho bloques. Los colores, los radios y la sombra están al principio, en `:root`.
+- `img/`: logos y escudos. Qué logo lleva cada liga se decide en `LOGO`, en `js/ui.js`.
 - `herramientas/`: descarga de datos, escudos y vista previa.
 
 ## Diseño
